@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" role="img" aria-label="FraudLens: an AI fraud investigator that shows its working">
+  <rect width="1200" height="300" rx="16" fill="#0f161c"/>
+  <g fill="none" stroke="#5cc3cb" stroke-width="2" opacity=".35">
+    <circle cx="1000" cy="150" r="40"/><circle cx="1090" cy="80" r="14"/><circle cx="1110" cy="210" r="18"/><circle cx="900" cy="90" r="12"/><circle cx="920" cy="230" r="16"/>
+    <path d="M1000 150L1090 80M1000 150L1110 210M1000 150L900 90M1000 150L920 230M1090 80L1110 210"/>
+  </g>
+  <circle cx="1000" cy="150" r="40" fill="#f0a35e" opacity=".9"/>
+  <text x="1000" y="157" text-anchor="middle" font-family="Menlo,monospace" font-size="18" fill="#0f161c" font-weight="700">E-05</text>
+  <text x="70" y="140" font-family="Arial Narrow,Arial,sans-serif" font-weight="700" font-size="76" fill="#e6ecf0">FraudLens</text>
+  <text x="72" y="190" font-family="Arial,sans-serif" font-size="26" fill="#9aa8b4">An AI fraud investigator that shows its working</text>
+  <text x="72" y="236" font-family="Menlo,monospace" font-size="17" fill="#5cc3cb">PyTorch · GNN · LoRA · LLM agent · human approval</text>
+</svg>

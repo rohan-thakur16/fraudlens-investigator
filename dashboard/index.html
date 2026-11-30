@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FraudLens Analyst Console</title>
+<style>
+:root{
+  --bg:#f6f7f9;--panel:#fff;--ink:#14171c;--muted:#5d6673;--line:#e3e6eb;--accent:#2457d6;--accent-soft:#e8eefc;
+  --red:#c22f2f;--red-soft:#fbeaea;--amber:#9a6200;--amber-soft:#fdf3e1;--green:#1f7a45;--green-soft:#e6f4ec;
+  --mono:ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0f1216;--panel:#171b21;--ink:#e7eaee;--muted:#98a2b0;--line:#2a3039;--accent:#7aa2ff;--accent-soft:#1c2740;
+  --red:#ff7b7b;--red-soft:#3a1d1f;--amber:#f2b350;--amber-soft:#3a2c14;--green:#5fd08f;--green-soft:#143022;}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif}
+header{display:flex;align-items:center;gap:16px;padding:12px 20px;border-bottom:1px solid var(--line);background:var(--panel);position:sticky;top:0;z-index:5}
+header h1{font-size:16px;margin:0;letter-spacing:.2px}
+header .tag{font-size:12px;color:var(--muted)}
+nav{margin-left:auto;display:flex;gap:4px}
+nav button{border:0;background:none;color:var(--muted);padding:6px 12px;border-radius:6px;cursor:pointer;font:inherit}
+nav button.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.wrap{display:grid;grid-template-columns:330px 1fr;gap:16px;padding:16px 20px;max-width:1500px;margin:0 auto}
+@media(max-width:900px){.wrap{grid-template-columns:1fr;padding:12px 16px}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px}
+.panel h2{font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin:0;padding:12px 14px;border-bottom:1px solid var(--line)}
+.list{max-height:calc(100vh - 170px);overflow:auto}
+.item{padding:10px 14px;border-bottom:1px solid var(--line);cursor:pointer}
+.item:hover{background:var(--accent-soft)}
+.item .row{display:flex;justify-content:space-between;gap:8px}
+.item small{color:var(--muted)}
+.demo{font-size:11px;background:var(--accent);color:#fff;border-radius:4px;padding:0 6px;margin-left:6px}
+.subtabs{display:flex;border-bottom:1px solid var(--line)}
+.subtabs button{flex:1;border:0;background:none;padding:9px;cursor:pointer;color:var(--muted);font:inherit}
+.subtabs button.on{color:var(--accent);box-shadow:inset 0 -2px var(--accent);font-weight:600}
+.main{min-width:0}
+.empty{padding:60px 20px;text-align:center;color:var(--muted)}
+.casehead{padding:16px 18px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;border-bottom:1px solid var(--line)}
+.casehead h3{margin:0;font-size:17px}
+.badge{display:inline-block;padding:3px 10px;border-radius:999px;font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.4px}
+.b-sar,.b-file_chargeback{background:var(--red-soft);color:var(--red)}
+.b-escalate{background:var(--amber-soft);color:var(--amber)}
+.b-close,.b-decline_chargeback{background:var(--green-soft);color:var(--green)}
+.kpis{display:flex;gap:22px;margin-left:auto;flex-wrap:wrap}
+.kpi small{display:block;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.5px}
+.kpi b{font-size:16px;font-variant-numeric:tabular-nums}
+.grid2{display:grid;grid-template-columns:1.3fr 1fr;gap:16px;padding:16px 18px}
+@media(max-width:1100px){.grid2{grid-template-columns:1fr}}
+section h4{margin:0 0 8px;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.narr{line-height:1.7}
+.cite{font-family:var(--mono);font-size:11.5px;background:var(--accent-soft);color:var(--accent);border-radius:4px;padding:1px 4px;cursor:pointer;white-space:nowrap}
+.claims li{margin:4px 0}
+.ev{border:1px solid var(--line);border-radius:8px;margin-bottom:8px;overflow:hidden}
+.ev.hl{outline:2px solid var(--accent)}
+.ev summary{padding:8px 10px;cursor:pointer;display:flex;gap:8px;align-items:center}
+.ev summary code{font-family:var(--mono);font-size:12px;color:var(--accent)}
+.ev pre{margin:0;padding:10px;font:12px/1.45 var(--mono);background:var(--bg);overflow:auto;max-height:280px;white-space:pre-wrap;word-break:break-word}
+.flag{font-size:11px;padding:1px 6px;border-radius:4px;background:var(--red-soft);color:var(--red)}
+.guard{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:13px}
+.ok{color:var(--green)}.bad{color:var(--red)}.warn{color:var(--amber)}
+.box{border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:14px}
+.approve{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+input,textarea{font:inherit;padding:7px 9px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
+textarea{width:100%;min-height:54px}
+button.btn{font:inherit;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:7px 14px;border-radius:6px;cursor:pointer}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button.danger{color:var(--red)}
+button:disabled{opacity:.5;cursor:default}
+.timeline{font-size:12px;font-family:var(--mono);max-height:300px;overflow:auto}
+.timeline div{padding:3px 0;border-bottom:1px dashed var(--line)}
+table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:600}
+.models{padding:16px 18px;display:grid;gap:16px}
+.spinner{display:inline-block;width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:s 1s linear infinite;vertical-align:middle}
+@keyframes s{to{transform:rotate(360deg)}}
+.foot{color:var(--muted);font-size:12px;padding:0 20px 20px;max-width:1500px;margin:0 auto}
+</style>
+</head>
+<body>
+<header>
+  <h1>FraudLens</h1><span class="tag">Analyst console · synthetic data only</span>
+  <nav><button id="nav-cases" class="on" onclick="view('cases')">Investigations</button><button id="nav-models" onclick="view('models')">Models &amp; governance</button></nav>
+  <span class="tag" id="mode"></span>
+</header>
+
+<div class="wrap" id="v-cases">
+  <div class="panel">
+    <div class="subtabs"><button id="t-alerts" class="on" onclick="tab('alerts')">Alerts</button><button id="t-disputes" onclick="tab('disputes')">Disputes</button><button id="t-history" onclick="tab('history')">Case files</button></div>
+    <div class="list" id="queue"></div>
+  </div>
+  <div class="panel main" id="case"><div class="empty">Pick an alert or dispute and run the investigator.<br>Items marked <span class="demo">demo</span> are the walkthrough cases.</div></div>
+</div>
+
+<div id="v-models" style="display:none"><div class="wrap" style="grid-template-columns:1fr"><div class="panel models" id="models"></div></div></div>
+<p class="foot">Independent project; synthetic/public data only. Decision support: every case ends in <b>pending approval</b> and only a named analyst can approve it. All tool calls, overrides, approvals and PII reveals are written to a hash-chained audit log.</p>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const gbp = x => "£" + Number(x).toLocaleString("en-GB",{minimumFractionDigits:2,maximumFractionDigits:2});
+const pct = (x,d=1) => (100*x).toFixed(d) + "%";
+const fmtT = ts => new Date(ts*1000).toISOString().slice(0,16).replace("T"," ");
+async function api(path, opts){ const r = await fetch(path, opts); if(!r.ok) throw new Error((await r.text()) || r.status); return r.json(); }
+let current = "alerts";
+
+function view(v){ $("#v-cases").style.display = v==="cases"?"grid":"none"; $("#v-models").style.display = v==="models"?"block":"none";
+  $("#nav-cases").classList.toggle("on",v==="cases"); $("#nav-models").classList.toggle("on",v==="models"); if(v==="models") loadModels(); }
+function tab(t){ current=t; ["alerts","disputes","history"].forEach(x=>$("#t-"+x).classList.toggle("on",x===t)); loadQueue(); }
+
+async function loadQueue(){
+  const q = $("#queue"); q.innerHTML = '<div class="empty"><span class="spinner"></span></div>';
+  if(current==="alerts"){
+    const d = await api("/api/alerts");
+    q.innerHTML = d.alerts.map(a=>`<div class="item" onclick="runTxn('${a.txn_id}')"><div class="row"><b>${a.txn_id}${a.demo?'<span class="demo">demo</span>':''}</b><span>${pct(a.score)}</span></div>
+      <div class="row"><small>${a.type} · ${gbp(a.amount)} · ${a.account_id}</small><small>${fmtT(a.ts)}</small></div></div>`).join("");
+  } else if(current==="disputes"){
+    const d = await api("/api/disputes");
+    q.innerHTML = d.disputes.map(a=>`<div class="item" onclick="runDispute('${a.dispute_id}')"><div class="row"><b>${a.dispute_id}${a.demo?'<span class="demo">demo</span>':''}</b><span>${gbp(a.amount)}</span></div>
+      <small>${esc(a.network)} · ${esc(a.preview)}…</small></div>`).join("");
+  } else {
+    const d = await api("/api/cases");
+    q.innerHTML = d.cases.length ? d.cases.map(c=>`<div class="item" onclick="openCase('${c.case_id}')"><div class="row"><b>${c.case_id}</b><span class="badge b-${c.decision}">${c.decision.replace("_"," ")}</span></div>
+      <div class="row"><small>${c.kind} ${c.subject_id} · ${esc(c.planner)}</small><small>${c.status.replace("_"," ")}</small></div></div>`).join("") : '<div class="empty">No case files yet.</div>';
+  }
+}
+
+function busy(msg){ $("#case").innerHTML = `<div class="empty"><span class="spinner"></span> ${msg}</div>`; }
+async function runTxn(id){ busy(`Investigating ${id}: scoring, gathering evidence, checking guardrails…`); try{ render(await api(`/api/investigate/transaction/${id}`,{method:"POST"})); }catch(e){ fail(e);} }
+async function runDispute(id){ busy(`Investigating ${id}: classifying reason code (first run loads the LoRA model), gathering evidence…`); try{ render(await api(`/api/investigate/dispute/${id}`,{method:"POST"})); }catch(e){ fail(e);} }
+async function openCase(id){ busy("Loading case…"); render(await api(`/api/cases/${id}`)); }
+function fail(e){ $("#case").innerHTML = `<div class="empty bad">${esc(e.message)}</div>`; }
+
+function cites(text){ return esc(text).replace(/\[(E-\d{2,3})\]/g,(m,id)=>`<span class="cite" onclick="hl('${id}')">${id}</span>`); }
+function hl(id){ document.querySelectorAll(".ev").forEach(e=>e.classList.remove("hl")); const el=document.getElementById("ev-"+id); if(el){ el.open=true; el.classList.add("hl"); el.scrollIntoView({behavior:"smooth",block:"center"}); } }
+
+async function render(c){
+  const g = c.guardrails, cb = c.chargeback_draft;
+  const overrides = g.policy_overrides.map(o=>`<div class="warn">Policy override <b>${esc(o.rule)}</b>: ${esc(o.frm)} → ${esc(o.to)}. ${esc(o.reason)}</div>`).join("");
+  const audit = await api(`/api/audit?case_id=${c.case_id}`);
+  $("#case").innerHTML = `
+  <div class="casehead">
+    <div><small style="color:var(--muted)">${c.kind} · ${c.subject_id} · ${esc(c.planner)}</small><h3>${c.case_id}</h3></div>
+    <span class="badge b-${c.decision}">${c.decision.replace("_"," ")}</span>
+    ${c.agent_decision!==c.decision?`<small class="warn">agent proposed: ${c.agent_decision}</small>`:""}
+    <div class="kpis"><div class="kpi"><small>Fraud probability</small><b>${pct(c.risk_score)}</b></div>
+      <div class="kpi"><small>Confidence</small><b>${pct(c.confidence,0)}</b></div>
+      <div class="kpi"><small>Evidence</small><b>${c.evidence.length}</b></div>
+      <div class="kpi"><small>Status</small><b>${c.status.replace("_"," ")}</b></div></div>
+  </div>
+  <div class="grid2">
+    <div>
+      <section class="box"><h4>Narrative</h4><div class="narr">${cites(c.narrative)}</div></section>
+      <section class="box"><h4>Claims (each cites evidence)</h4><ul class="claims">${c.claims.map(x=>`<li>${esc(x.text)} ${x.evidence_ids.map(i=>`<span class="cite" onclick="hl('${i}')">${i}</span>`).join(" ")}</li>`).join("")}</ul></section>
+      ${cb?`<section class="box"><h4>Chargeback draft · ${esc(cb.status.replace("_"," "))}</h4>
+        <table><tr><th>Network</th><td>${esc(cb.network)}</td><th>Reason code</th><td><b>${esc(cb.reason_code)}</b></td></tr>
+        <tr><th>Category</th><td colspan="3">${esc(cb.category)}: ${esc(cb.reason_description)}</td></tr>
+        <tr><th>Amount</th><td>${gbp(cb.amount_gbp)}</td><th>File by</th><td>${esc(cb.filing_deadline_indicative)}</td></tr></table>
+        <p class="narr">${cites(cb.summary)}</p><small style="color:var(--muted)">${esc(cb.note)}</small></section>`:""}
+      <section class="box"><h4>Plan</h4><ol>${c.plan.map(p=>`<li>${esc(p)}</li>`).join("")}</ol></section>
+      <section class="box"><h4>Human approval gate</h4>
+        ${c.status==="pending_approval"?`<input id="analyst" placeholder="Analyst name" autocomplete="name"><textarea id="note" placeholder="Decision note (optional)"></textarea>
+        <div class="approve"><button class="btn primary" onclick="decide('${c.case_id}',true)">Approve ${c.decision.replace("_"," ")}</button><button class="btn danger" onclick="decide('${c.case_id}',false)">Reject</button></div>`
+        :`<div>${c.approvals.map(a=>`<b class="${a.approve?"ok":"bad"}">${a.approve?"Approved":"Rejected"}</b> by ${esc(a.analyst)} at ${esc(a.at.slice(0,19))}. ${esc(a.note)}`).join("<br>")}</div>`}
+      </section>
+    </div>
+    <div>
+      <section class="box"><h4>Guardrails</h4><div class="guard">
+        <span>Citations</span><span class="${g.citation_issues.length?"bad":"ok"}">${g.citation_issues.length?esc(g.citation_issues.join("; ")):"every claim and sentence cited"}</span>
+        <span>False promises</span><span class="${g.false_promises.length?"bad":"ok"}">${g.false_promises.length?esc(g.false_promises.join("; ")):"none"}</span>
+        <span>PII in output</span><span class="${g.pii_leaks.length?"bad":"ok"}">${g.pii_leaks.length?esc(g.pii_leaks.join("; ")):"none"}</span>
+        <span>Prompt injection</span><span class="${g.injection_detected?"warn":"ok"}">${g.injection_detected?"detected and neutralised":"none found"}</span>
+        <span>Vulnerability</span><span class="${g.vulnerability_signals.length?"warn":"ok"}">${g.vulnerability_signals.length?esc(g.vulnerability_signals.join(", ")):"no signals"}</span>
+        <span>PII redacted</span><span>${Object.entries(c.pii_redactions||{}).map(([k,v])=>`${k}×${v}`).join(", ")||"none"} <button class="btn" style="padding:2px 8px;font-size:12px" onclick="reveal('${c.case_id}')">Reveal…</button></span>
+      </div>${overrides?`<div style="margin-top:8px">${overrides}</div>`:""}<div id="revealed"></div></section>
+      <section class="box"><h4>Evidence</h4>${c.evidence.map(e=>`<details class="ev" id="ev-${e.evidence_id}"><summary><code>${e.evidence_id}</code> ${esc(e.tool)} ${(e.result.injection_flags||[]).length?'<span class="flag">injection</span>':''}</summary><pre>${esc(JSON.stringify(e.result,null,1))}</pre></details>`).join("")}</section>
+      <section class="box"><h4>Audit trail (${audit.records.length})</h4><div class="timeline">${audit.records.map(r=>`<div>${new Date(r.ts*1000).toISOString().slice(11,19)} <b>${esc(r.actor)}</b> ${esc(r.event)} ${esc(r.tool||r.rule||"")} ${esc(r.evidence_id||"")} <span style="color:var(--muted)">${r.hash.slice(0,10)}</span></div>`).join("")}</div></section>
+    </div>
+  </div>`;
+}
+
+async function decide(id, approve){
+  const analyst = $("#analyst").value.trim(); if(!analyst){ $("#analyst").focus(); return; }
+  render(await api(`/api/cases/${id}/decision`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({analyst,approve,note:$("#note").value})}));
+}
+async function reveal(id){
+  const analyst = prompt("Analyst name (reveals are audited)"); if(!analyst) return;
+  const reason = prompt("Reason for revealing personal data"); if(!reason) return;
+  try{ const v = await api(`/api/cases/${id}/reveal`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({analyst,reason})});
+    $("#revealed").innerHTML = `<table style="margin-top:8px">${Object.entries(v).map(([k,x])=>`<tr><td><code>${esc(k)}</code></td><td>${esc(x)}</td></tr>`).join("")}</table>`;
+  }catch(e){ alert(e.message); }
+}
+
+async function loadModels(){
+  const m = await api("/api/metrics"), dr = await api("/api/drift"), av = await api("/api/audit/verify");
+  const t = m.tabular_metrics, g = m.gnn_metrics, d = m.dispute_metrics, ae = m.agent_eval;
+  const row = (n,r)=>`<tr><td>${n}</td><td>${r.pr_auc.toFixed(3)}${r.pr_auc_ci95?` <small>(${r.pr_auc_ci95.map(x=>x.toFixed(3)).join("–")})</small>`:""}</td><td>${pct(r.recall_at_p80)}</td><td>${pct(r.recall_at_p50)}</td><td>${r.roc_auc.toFixed(3)}</td><td>${r.ece.toFixed(4)}</td><td>${r.brier.toFixed(5)}</td></tr>`;
+  const gate = x => x?`<span class="${x.promoted?"ok":"bad"}">${x.promoted?"promoted":"blocked"}</span> v${x.candidate_version} · ${x.reasons.map(esc).join("; ")}`:"not run";
+  $("#models").innerHTML = `
+  ${t?`<section><h4>Transaction fraud model · test month (${t.mlp.n.toLocaleString()} txns, ${t.mlp.positives} fraud)</h4>
+  <table><tr><th>Model</th><th>PR-AUC (95% CI)</th><th>Recall @ P80</th><th>Recall @ P50</th><th>ROC-AUC</th><th>ECE</th><th>Brier</th></tr>
+  ${row("PyTorch MLP (calibrated)",t.mlp)}${row("PyTorch MLP (raw)",t.mlp_uncalibrated)}${row(`GBDT baseline (${t.meta.baseline_engine})`,t.gbdt)}</table>
+  <p><small>Gate: ${gate(m["gate_fraudlens-tabular"])}</small></p></section>`:""}
+  ${g?`<section><h4>Fraud-ring GNN (GraphSAGE) · ${g.graph.nodes} accounts, ${g.graph.mules} mules, 5 seeds</h4>
+  <table><tr><th>Model</th><th>PR-AUC</th><th>Recall @ P80</th></tr>
+  <tr><td>GraphSAGE</td><td>${g.graphsage.pr_auc.mean.toFixed(3)} ± ${g.graphsage.pr_auc.std.toFixed(3)}</td><td>${pct(g.graphsage.recall_at_p80.mean)}</td></tr>
+  <tr><td>Same model, no edges</td><td>${g.mlp_no_edges.pr_auc.mean.toFixed(3)} ± ${g.mlp_no_edges.pr_auc.std.toFixed(3)}</td><td>${pct(g.mlp_no_edges.recall_at_p80.mean)}</td></tr></table></section>`:""}
+  ${d?`<section><h4>Dispute reason-code classifier · ${esc(d.base_model)} · ${d.tuned.n} held-out disputes</h4>
+  <table><tr><th>Model</th><th>Accuracy</th><th>Macro-F1</th><th>Reason-code accuracy</th></tr>
+  <tr><td>Base (zero-shot)</td><td>${pct(d.base.accuracy)}</td><td>${d.base.macro_f1.toFixed(3)}</td><td>${pct(d.base.reason_code_accuracy)}</td></tr>
+  <tr><td>LoRA (r=${d.train.r}, ${d.train.n_examples} examples)</td><td>${pct(d.tuned.accuracy)}</td><td>${d.tuned.macro_f1.toFixed(3)}</td><td>${pct(d.tuned.reason_code_accuracy)}</td></tr></table>
+  <p><small>Gate: ${gate(m["gate_fraudlens-dispute-lora"])}</small></p></section>`:""}
+  ${ae?`<section><h4>Agent evaluation · ${ae.n_cases} cases · planner: ${esc(ae.planner)}</h4>
+  <table><tr><th>Metric</th><th>Value</th></tr>${Object.entries(ae.summary).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${typeof v==="number"?(v<=1&&v>=0&&!k.includes("seconds")?pct(v):v.toFixed(2)):esc(JSON.stringify(v))}</td></tr>`).join("")}</table></section>`:""}
+  <section><h4>Drift · test month vs training (PSI)</h4><p>Max PSI <b>${dr.max_psi}</b> on <code>${esc(dr.worst_feature)}</code> · ${dr.alert?'<span class="bad">significant drift alert</span>':'<span class="ok">no significant drift</span>'}</p>
+  <table><tr><th>Feature</th><th>PSI</th><th>Status</th></tr>${Object.entries(dr.features).sort((a,b)=>b[1].psi-a[1].psi).slice(0,8).map(([k,v])=>`<tr><td><code>${k}</code></td><td>${v.psi}</td><td class="${v.status==="stable"?"ok":v.status==="moderate"?"warn":"bad"}">${v.status}</td></tr>`).join("")}</table></section>
+  <section><h4>Audit log integrity</h4><p class="${av.ok?"ok":"bad"}">${av.ok?`Hash chain intact · ${av.records} records`:`Chain broken at record ${av.broken_at}`}</p></section>`;
+}
+
+api("/api/health").then(h=>{ $("#mode").textContent = "agent: " + (h.agent_mode==="llm"?"LLM agent":"offline planner"); });
+loadQueue();
+</script>
+</body>
+</html>

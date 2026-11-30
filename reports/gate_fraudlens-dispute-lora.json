@@ -1,0 +1,14 @@
+{
+ "model": "fraudlens-dispute-lora",
+ "candidate_version": 1,
+ "champion_version_before": null,
+ "promoted": true,
+ "forced": false,
+ "run_id": "67a12d55677b406bbd6f6d4ba4ff37bc",
+ "ts": 1796068343,
+ "passed": true,
+ "reasons": [
+  "tuned_accuracy=1.0000 (no champion to compare)",
+  "tuned_macro_f1=1.0000 (no champion to compare)"
+ ]
+}

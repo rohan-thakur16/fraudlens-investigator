@@ -1,0 +1,15 @@
+{
+ "model": "fraudlens-tabular",
+ "candidate_version": 1,
+ "champion_version_before": null,
+ "promoted": true,
+ "forced": false,
+ "run_id": "22d7f11c3f384733b5015f5e382baf83",
+ "ts": 1796067030,
+ "passed": true,
+ "reasons": [
+  "test_pr_auc=0.8991 (no champion to compare)",
+  "test_recall_at_p80=0.9091 (no champion to compare)",
+  "test_ece=0.0002 (no champion to compare)"
+ ]
+}
